@@ -1,0 +1,94 @@
+<!doctype html><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>Patient replay · Demo</title><style>
+*{box-sizing:border-box}body{background:#f1f5f8;color:#172e44;font:16px/1.5 system-ui;margin:4vh auto;padding:0 4%;max-width:1270px}h1,h3,p{margin:0 0 8px}h1{letter-spacing:-1.5px}small,a{color:#45627a}a{float:right}section,.card{background:white;border:1px solid #d9e3eb;border-radius:16px;padding:20px;margin:9px 0}button,select{font:inherit;padding:10px 15px;border-radius:9px;border:1px solid #d2dfe6;background:white;color:inherit;cursor:pointer}button:hover{border-color:teal}.primary{background:#086e68;color:white;border:0;font-weight:600}.row{display:flex;align-items:center;gap:14px}input{flex:1;min-width:40px;accent-color:#08796e}#cards,main{display:grid;gap:14px;grid-template-columns:repeat(4,1fr)}main{grid-template-columns:1.65fr 1fr}main section{min-width:0}.card{text-align:left;cursor:pointer}.active{border-color:teal;box-shadow:0 0 0 1px teal}strong{font-size:30px;display:block}strong small{font-size:14px;font-weight:400}.warn{color:#af5305}canvas,textarea,#pick{width:100%}canvas{height:245px}#answer{white-space:pre-line;font-size:14px}textarea{font:inherit;height:175px;border:1px solid #ccdbe6;padding:12px;border-radius:10px}#pick{margin:6px 0 14px}summary{cursor:pointer;font-weight:600}#play{width:92px}@media(max-width:780px){#cards{grid-template-columns:1fr 1fr;gap:6px}main{display:block}.card,section{padding:12px}.row{gap:6px;flex-wrap:wrap}a{font-size:13px}h1{font-size:24px}}
+</style>
+<a href="https://github.com/adithya-pdf/Patient_Monitoring">GitHub ↗</a>
+<h1>Patient replay</h1><p>Synthetic case 01 &nbsp; · &nbsp; 20 min &nbsp; · &nbsp; Simulation</p>
+<section class=row><button id=play class=primary>▶ Play</button><input aria-label="Replay position" id=seek type=range min=0 max=1200 value=600 step=5><b id=clock></b><select aria-label="Speed" id=speed><option value=1>1×</option><option value=5>5×</option><option selected value=15>15×</option><option value=60>60×</option></select></section>
+<div id=cards></div>
+<main><section><h3 id=heading></h3><canvas id=chart></canvas><small>Green band · configured range &nbsp; <span class=warn>● Outside range</span></small></section>
+<section><h3>Alert investigation</h3><select aria-label="Alert" id=pick></select><input id=question aria-label="Investigation question" maxlength=300 value="What changed in the five minutes before this alert?"><button id=ask class=primary>Investigate alert</button><p id=answer></p><small id=mode>Live investigation via LangGraph</small></section></main>
+<section><details id=review><summary>Shift handoff</summary><p>Edit the snapshot, then approve it to download a copy. Edits stay in your browser.</p><textarea aria-label="Handoff draft" id=draft maxlength=4000></textarea><div class=row><button class=primary id=approve>Approve & download</button><button id=reset>New snapshot</button></div></details></section>
+<script>
+const [tracks,events]=[[{"name":"Heart rate","unit":"bpm","lo":60.0,"hi":100.0,"values":[77.5,75.8,79.7,80.7,76.0,77.7,80.7,80.2,80.9,79.5,82.5,82.2,80.6,82.2,80.5,77.6,79.2,76.1,78.7,76.4,75.5,73.9,76.8,73.8,72.9,72.7,74.1,73.7,73.8,73.9,77.3,73.0,73.3,73.3,76.5,78.0,76.5,75.9,76.6,79.9,80.6,80.8,79.1,81.0,81.1,81.4,82.6,81.3,81.9,80.4,80.4,80.5,76.2,77.6,76.6,75.6,75.6,78.1,73.3,76.0,70.8,72.8,73.5,74.1,74.3,74.5,72.7,72.8,75.6,74.2,72.8,73.7,74.7,78.0,78.0,79.7,78.3,80.0,81.3,80.1,81.9,80.2,81.0,81.1,79.9,83.1,81.7,82.9,84.3,84.9,86.2,86.1,87.0,89.4,88.6,91.4,94.2,97.4,102.7,102.9,106.3,111.5,110.2,113.4,111.1,112.6,110.8,110.9,111.6,105.1,106.9,104.2,100.2,96.2,96.6,93.2,92.4,90.1,91.1,86.2,83.4,84.2,83.1,84.0,82.1,80.2,81.3,75.7,75.8,74.5,74.8,72.4,75.4,73.4,70.8,71.3,73.6,74.5,76.7,78.6,74.4,72.3,70.7,75.6,74.3,75.7,76.1,77.6,80.4,79.4,79.4,78.3,77.5,79.9,80.9,84.2,81.2,82.5,79.5,77.9,77.8,77.7,82.2,76.2,78.5,74.7,77.4,75.9,74.5,74.4,73.3,75.7,74.8,74.7,76.5,81.6,87.4,88.5,92.1,97.1,102.8,104.2,105.5,109.5,108.4,109.3,104.7,99.4,95.9,98.0,95.0,88.8,86.0,87.4,81.1,80.2,81.9,79.1,78.9,77.8,78.0,79.2,76.1,76.5,71.0,74.1,72.2,71.2,71.6,72.4,74.7,70.7,73.4,72.8,73.5,76.4,76.2,78.3,76.3,76.0,77.5,79.0,79.5,77.8,80.3,81.0,85.3,84.3,79.5,80.4,78.1,79.3,80.5,81.6,77.6,77.1,73.7,76.6,74.3,74.6,73.4]},{"name":"SpO\u2082","unit":"%","lo":95.0,"hi":100.0,"values":[98.5,98.1,98.1,99.0,98.0,98.0,98.7,98.8,97.7,97.8,97.9,98.2,97.4,97.5,97.7,97.6,97.4,97.5,97.2,97.5,97.6,97.7,97.6,98.0,98.2,98.1,98.2,98.2,98.3,98.2,98.5,98.5,99.0,98.9,98.6,98.3,98.1,98.6,98.3,98.3,97.6,98.2,98.0,97.5,97.6,97.7,97.6,97.5,97.5,97.4,97.5,97.9,96.9,97.6,97.8,97.9,97.8,97.5,98.2,98.6,97.9,98.6,98.3,98.4,98.2,98.4,98.8,98.6,98.9,98.7,98.4,98.7,98.3,98.3,97.9,97.9,97.6,97.9,97.3,97.8,97.5,97.8,97.7,98.0,97.7,97.2,97.6,97.4,97.7,98.3,98.1,97.9,97.8,98.1,97.8,97.9,98.1,98.1,97.7,96.7,97.0,96.5,96.0,95.7,94.1,93.8,93.4,92.1,92.3,91.5,91.2,90.5,90.8,90.9,90.8,91.2,91.7,92.0,92.8,93.4,94.3,95.1,95.2,96.0,96.9,96.8,97.2,97.8,98.2,98.1,98.6,98.6,98.6,98.5,98.9,98.3,97.7,98.6,98.0,98.0,98.2,97.4,97.4,97.2,97.4,97.6,97.6,97.6,97.2,97.0,97.6,97.5,97.8,98.0,97.9,98.2,98.1,98.3,98.1,98.3,98.4,98.7,98.4,98.6,98.4,98.4,98.6,97.9,98.0,97.9,97.6,97.9,98.1,97.8,97.8,98.0,98.0,97.5,97.9,97.5,97.3,97.4,97.2,97.4,97.6,97.9,98.3,97.6,98.1,97.8,98.3,98.3,97.9,98.6,98.3,98.4,98.2,98.3,98.6,98.4,98.4,98.4,98.5,98.0,97.7,98.2,97.7,98.0,97.8,97.6,97.6,98.0,98.0,97.5,97.6,97.8,97.4,97.8,97.8,97.9,97.7,97.6,97.6,97.9,98.2,98.3,98.9,98.7,98.3,98.6,98.4,98.4,98.4,98.5,98.2,98.4,97.8,98.0,98.5,97.9,98.1]},{"name":"Mean arterial pressure","unit":"mmHg","lo":70.0,"hi":100.0,"values":[88.1,88.7,87.7,87.2,86.0,87.1,84.9,86.2,86.0,84.3,82.7,82.9,81.1,82.0,77.7,79.1,76.4,76.6,80.0,79.2,77.1,76.1,74.4,77.8,82.0,80.0,79.2,81.2,79.3,81.7,83.0,83.5,85.4,85.6,86.7,85.5,88.1,89.5,86.4,86.8,89.7,87.7,89.6,87.0,89.0,86.8,86.4,87.5,84.3,82.8,82.6,83.0,79.6,81.8,79.5,81.1,76.0,77.6,76.1,77.0,78.3,77.8,77.8,78.2,79.1,null,null,null,null,null,null,null,null,null,null,null,null,null,87.5,88.2,87.9,86.8,88.7,88.1,86.4,85.0,85.6,84.1,80.7,81.0,79.8,76.5,76.0,71.7,73.2,70.9,66.7,65.4,59.8,59.7,59.3,57.2,58.8,60.1,56.2,57.3,59.7,63.0,61.1,65.2,69.5,67.4,70.3,73.8,76.0,79.8,80.9,80.0,84.3,84.0,87.3,85.4,85.8,87.4,87.6,87.0,83.8,86.2,83.5,84.5,81.6,83.3,80.9,79.6,81.4,80.2,78.5,80.7,77.9,78.2,78.4,77.2,78.7,77.6,78.1,80.8,78.2,77.1,83.0,84.9,81.9,80.6,83.5,84.3,85.2,84.6,87.4,87.8,85.6,88.7,90.6,88.2,87.5,87.5,88.2,84.7,86.7,85.4,87.6,84.2,85.9,81.5,82.9,81.8,79.5,80.2,81.0,78.5,76.3,78.2,76.9,77.6,78.0,76.0,76.5,79.6,78.8,76.7,81.8,81.8,81.3,81.3,84.9,85.0,88.4,86.5,87.0,86.8,88.5,88.6,89.6,87.3,87.4,87.1,88.5,89.0,86.0,85.4,85.7,84.3,85.1,80.2,81.2,80.5,77.8,78.9,78.4,78.8,80.0,78.0,76.7,77.9,79.4,76.9,77.3,79.6,79.1,80.8,80.6,82.2,80.7,82.8,83.3,82.8,83.1,86.7,85.9,85.6,87.2,89.2,84.9]},{"name":"End-tidal CO\u2082","unit":"mmHg","lo":35.0,"hi":45.0,"values":[39.0,39.9,42.0,41.7,42.3,41.2,41.3,42.2,41.6,41.6,40.6,40.4,39.7,39.6,39.2,37.2,36.6,38.7,38.9,37.6,37.5,39.2,40.3,41.4,41.1,41.0,41.0,41.9,41.8,41.3,43.1,42.6,41.8,39.9,40.5,39.8,39.2,39.3,38.6,38.5,38.4,38.4,37.3,38.9,39.0,39.0,41.5,42.1,42.3,41.9,42.8,42.0,42.0,41.0,41.6,40.9,39.5,39.7,39.2,39.9,38.9,38.1,38.2,38.1,38.1,37.9,38.9,39.0,39.3,41.0,41.4,40.4,41.7,42.6,42.7,42.5,41.6,40.6,39.9,40.3,39.8,39.9,39.3,38.2,37.2,37.8,38.2,38.2,38.4,39.4,39.4,39.9,41.0,41.0,41.8,42.1,41.3,41.6,42.7,40.6,39.6,39.2,39.9,39.4,38.8,39.2,36.4,38.3,39.0,37.5,38.2,38.4,38.8,39.7,41.4,42.2,41.2,43.0,42.0,43.1,41.8,41.7,41.5,42.8,40.8,39.2,39.8,38.5,38.1,38.8,38.3,38.6,38.8,39.5,40.3,39.6,42.3,42.2,43.0,44.9,45.9,46.2,47.9,47.0,48.0,47.9,48.2,48.1,46.8,47.3,46.2,44.2,43.5,44.1,43.4,43.0,42.8,42.7,43.1,41.8,41.8,41.9,42.8,43.4,42.2,40.6,40.8,41.0,40.6,40.2,39.9,39.1,39.5,38.0,37.6,38.3,37.0,38.5,38.6,38.9,40.5,39.6,41.9,40.9,40.7,41.8,41.3,41.5,42.1,41.9,40.8,41.3,40.9,40.5,39.4,39.5,37.1,37.9,37.4,38.2,38.0,38.6,40.4,39.6,40.5,40.6,41.3,41.6,42.2,42.8,43.0,42.0,41.8,40.3,40.4,40.5,40.0,39.0,39.1,38.5,38.8,38.2,37.9,38.7,36.9,39.6,37.5,39.3,41.3,41.7,41.0,41.5,42.9,41.6,43.1,41.3,41.1,41.3,39.8,38.5,38.7]}],[{"i":0,"start":900.0,"end":930.0,"side":"high","summary":"Heart rate was 102.8 bpm at 00:15:00 (high). [1]\n\nHeart rate outside 60\u2013100 bpm triggers an alert. [2]\n\nHeart rate was 83.4 bpm at 00:10:00 and 102.8 bpm at 00:15:00. [3]\n\nSpO\u2082 was 94.3 % at 00:10:00 and 97.3 % at 00:15:00. [4]\n\nMean arterial pressure was 87.3 mmHg at 00:10:00 and 76.9 mmHg at 00:15:00. [5]\n\nEnd-tidal CO\u2082 was 41.8 mmHg at 00:10:00 and 40.5 mmHg at 00:15:00. [6]"},{"i":3,"start":700.0,"end":750.0,"side":"high","summary":"End-tidal CO\u2082 was 45.9 mmHg at 00:11:40 (high). [1]\n\nEnd-tidal CO\u2082 outside 35\u201345 mmHg triggers an alert. [2]\n\nEnd-tidal CO\u2082 was 39.8 mmHg at 00:06:40 and 45.9 mmHg at 00:11:40. [3]\n\nHeart rate was 81.9 bpm at 00:06:40 and 74.4 bpm at 00:11:40. [4]\n\nSpO\u2082 was 97.5 % at 00:06:40 and 98.2 % at 00:11:40. [5]\n\nMean arterial pressure was 87.9 mmHg at 00:06:40 and 78.4 mmHg at 00:11:40. [6]"},{"i":1,"start":520.0,"end":600.0,"side":"low","summary":"SpO\u2082 was 94.1 % at 00:08:40 (low). [1]\n\nSpO\u2082 outside 95\u2013100 % triggers an alert. [2]\n\nSpO\u2082 was 97.6 % at 00:03:40 and 94.1 % at 00:08:40. [3]\n\nHeart rate was 81.1 bpm at 00:03:40 and 111.1 bpm at 00:08:40. [4]\n\nMean arterial pressure was 89 mmHg at 00:03:40 and 56.2 mmHg at 00:08:40. [5]\n\nMean arterial pressure has a recording gap of 70.0 seconds. [6]\n\nEnd-tidal CO\u2082 was 39 mmHg at 00:03:40 and 38.8 mmHg at 00:08:40. [7]"},{"i":0,"start":490.0,"end":560.0,"side":"high","summary":"Heart rate was 102.7 bpm at 00:08:10 (high). [1]\n\nHeart rate outside 60\u2013100 bpm triggers an alert. [2]\n\nHeart rate was 76.6 bpm at 00:03:10 and 102.7 bpm at 00:08:10. [3]\n\nSpO\u2082 was 98.3 % at 00:03:10 and 97.7 % at 00:08:10. [4]\n\nMean arterial pressure was 86.4 mmHg at 00:03:10 and 59.8 mmHg at 00:08:10. [5]\n\nMean arterial pressure has a recording gap of 70.0 seconds. [6]\n\nEnd-tidal CO\u2082 was 38.6 mmHg at 00:03:10 and 42.7 mmHg at 00:08:10. [7]"},{"i":2,"start":480.0,"end":555.0,"side":"low","summary":"Mean arterial pressure was 66.7 mmHg at 00:08:00 (low). [1]\n\nMean arterial pressure outside 70\u2013100 mmHg triggers an alert. [2]\n\nMean arterial pressure was 88.1 mmHg at 00:03:00 and 66.7 mmHg at 00:08:00. [3]\n\nMean arterial pressure has a recording gap of 70.0 seconds. [4]\n\nHeart rate was 76.5 bpm at 00:03:00 and 94.2 bpm at 00:08:00. [5]\n\nSpO\u2082 was 98.1 % at 00:03:00 and 98.1 % at 00:08:00. [6]\n\nEnd-tidal CO\u2082 was 39.2 mmHg at 00:03:00 and 41.3 mmHg at 00:08:00. [7]"}]]
+const $=id=>document.getElementById(id)
+let pos=600, selected=0, timer=null, eventIndex=events.findIndex(e=>e.i===0&&e.start<=600)
+const stamp=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')
+const outside=(s,v)=>v!=null&&(v<s.lo||v>s.hi)
+function draw(){
+ const c=$('chart'),w=c.clientWidth,h=245,s=tracks[selected],ctx=c.getContext('2d')
+ c.width=w*2;c.height=h*2;ctx.scale(2,2)
+ let start=Math.max(0,pos-600),values=s.values.slice(start/5,pos/5+1)
+ const valid=values.filter(v=>v!=null),lo=Math.min(s.lo,...valid)-2,hi=Math.max(s.hi,...valid)+2
+ const x=i=>36+(w-64)*i/Math.max(1,values.length-1),y=v=>12+(hi-v)*194/(hi-lo)
+ ctx.fillStyle='#e4f6f2';ctx.fillRect(36,y(s.hi),w-64,y(s.lo)-y(s.hi))
+ ctx.fillStyle='#516578';ctx.font='12px system-ui'
+ for(const v of [s.lo,s.hi])ctx.fillText(v,1,y(v)+4)
+ for(let i=0;i<=4;i++)ctx.fillText(stamp(Math.round(start+(pos-start)*i/4)),x(i*(values.length-1)/4)-16,232)
+ ctx.strokeStyle='#08796e';ctx.lineWidth=2;ctx.beginPath()
+ values.forEach((v,i)=>{if(v!=null)ctx[values[i-1]==null?'moveTo':'lineTo'](x(i),y(v))});ctx.stroke()
+ ctx.fillStyle='#d87318';values.forEach((v,i)=>{if(outside(s,v)){ctx.beginPath();ctx.arc(x(i),y(v),3,0,7);ctx.fill()}})
+}
+function render(){
+ $('clock').textContent=stamp(pos);$('seek').value=pos
+ $('cards').replaceChildren()
+ tracks.forEach((s,i)=>{
+ let v=s.values[pos/5],b=document.createElement('button')
+ b.className='card'+(i===selected?' active':'')
+ b.innerHTML=s.name+'<strong class="'+(outside(s,v)?'warn':'')+'">'+(v??'—')+' <small>'+s.unit+'</small></strong><small>Range '+s.lo+'–'+s.hi+'</small>'
+ b.onclick=()=>{selected=i;render()};$('cards').append(b)
+ })
+ $('heading').textContent=tracks[selected].name+' · '+tracks[selected].unit
+ let pick=$('pick');pick.replaceChildren()
+ events.forEach((e,i)=>{if(e.start<=pos)pick.add(new Option(tracks[e.i].name+' · '+e.side+' · '+stamp(e.start),i))})
+ if(!events[eventIndex]||events[eventIndex].start>pos){eventIndex=pick.length?+pick.value:-1;$('answer').textContent=''}
+ if(!pick.length)pick.add(new Option('No alerts yet','-1'))
+ pick.value=eventIndex;$('ask').disabled=!pick.length||eventIndex<0
+ draw()
+}
+function pause(){clearInterval(timer);timer=null;$('play').textContent='▶ Play'}
+$('seek').oninput=()=>{pause();pos=+$('seek').value;render()}
+$('play').onclick=()=>{
+ if(timer)return pause()
+ if(pos>=1200)pos=0
+ $('play').textContent='Pause'
+ timer=setInterval(()=>{pos+=5;render();if(pos>=1200)pause()},5000/+$('speed').value)
+}
+$('speed').onchange=()=>{if(timer){pause();$('play').click()}}
+$('pick').onchange=()=>{eventIndex=+$('pick').value;selected=events[eventIndex].i;$('answer').textContent='';render()}
+
+const api='https://patient-monitoring-demo.duckdns.org'
+async function post(path,body){
+ const r=await fetch(api+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(90000)})
+ if(!r.ok)throw Error(r.status===429?'Demo capacity reached. Try again later.':'API request failed ('+r.status+').')
+ return r.json()
+}
+let thread=null
+$('ask').onclick=async()=>{
+ pause();let e=events[eventIndex];if(!e)return
+ selected=e.i;pos=e.start;render()
+ const button=$('ask'),question=$('question').value
+ button.disabled=true;$('answer').textContent='Investigating…'
+ try{
+   let r=await post('/investigate',{event:eventIndex,question})
+   $('answer').textContent=r.draft+'\n\n'+r.facts.map((f,i)=>'['+(i+1)+'] '+f.text).join('\n')
+   $('mode').textContent=r.mode
+ }catch(e){$('answer').textContent=e.message}
+ finally{button.disabled=false}
+}
+$('review').ontoggle=()=>{}
+$('reset').onclick=async()=>{
+ pause();thread=null;$('draft').value='Preparing draft…'
+ try{let r=await post('/handoff',{time:pos});thread=r.thread;$('draft').value=r.draft}
+ catch(e){$('draft').value='';alert(e.message)}
+}
+$('review').ontoggle=()=>{if($('review').open&&!thread)$('reset').click()}
+$('approve').onclick=async()=>{
+ if(!thread||!$('draft').value.trim())return
+ try{
+ let r=await post('/decision',{thread,status:'Approved',text:$('draft').value})
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([r.text],{type:'text/plain'}));a.download='synthetic-handoff.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);thread=null
+ }catch(e){alert(e.message)}
+}
+window.onresize=draw;render()
+</script>
+
