@@ -1,6 +1,6 @@
 # Patient Monitoring
 
-**[Try it yourself!](https://patient-monitoring-demo.pages.dev/)** · **[Watch demo](docs/patient-replay-demo.mp4)** — Explore the live patient replay and AI-assisted alert investigations.
+**[Try it yourself!](https://patient-monitoring-demo.pages.dev/)** · **[Watch demo](https://patient-monitoring-demo.pages.dev/patient-replay-demo.mp4)** — Explore the live patient replay and AI-assisted alert investigations.
 
 > 🏆 **Recognized as one of the top 3 open-source RAG projects**  
 > 2025 LLM and RAG Hackathon · Tinkerers’ Lab, IIT Hyderabad × Pathway  
