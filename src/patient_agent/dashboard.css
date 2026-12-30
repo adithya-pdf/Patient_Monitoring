@@ -1,0 +1,33 @@
+[data-testid="stMainBlockContainer"] { padding: 2.2rem 3.5rem 4rem; max-width: 1500px; }
+[data-testid="stHeader"] { background: transparent; height: 1.8rem; }
+[data-testid="stVerticalBlockBorderWrapper"], [data-testid="stLayoutWrapper"] { box-shadow: none; }
+[data-testid="stVerticalBlock"][style*="border:"],
+[data-testid="stVerticalBlockBorderWrapper"][style*="border:"],
+.st-key-chart, .st-key-alerts, .st-key-controls, .st-key-handoff { background: white; }
+[data-testid="stTabs"] [data-baseweb="tab-list"] { gap: 1.8rem; }
+[data-testid="stTabs"] [data-baseweb="tab"] p { font-weight: 600; }
+[data-testid="stTabs"] [data-baseweb="tab-panel"] { padding-top: 1.15rem; }
+[data-testid="stMarkdownContainer"] h3 { font-size: 1.12rem; padding: 0; letter-spacing: -.02em; }
+[data-testid="stPlotlyChart"] { overflow: hidden; }
+.headline { font-size: 1.82rem; font-weight: 700; letter-spacing: -.05em; line-height: 1.2; }
+.subline, .muted { color: #617389; font-size: .89rem; }
+.subline { margin-top: .38rem; }
+.section { font-size: 1.05rem; font-weight: 650; letter-spacing: -.02em; }
+.reading { border: 1px solid #dce3ea; border-radius: .8rem; background: white;
+  padding: 1rem 1.2rem; min-height: 127px; }
+.measure { display: flex; justify-content: space-between; align-items: center;
+  color: #465d74; font-weight: 550; gap: .25rem; font-size: .91rem; }
+.value { font-size: 2rem; letter-spacing: -.04em; font-weight: 650; margin: .18rem 0; }
+.unit { font-size: .9rem; color: #60778c; font-weight: 400; letter-spacing: normal; }
+.pill { border-radius: 1rem; padding: 3px 9px; font-size: .76rem; font-weight: 600;
+  color: #0c7464; background: #e1f5ee; white-space: nowrap; }
+.high,.low { background: #fff0dd; color: #995009; }
+.stale { background: #eef1f5; color: #53697d; }
+.meta { display: flex; gap: .5rem; flex-wrap: wrap; margin: .25rem 0; }
+.meta span { font-size: .89rem; color: #526980; }
+.note { padding: .65rem .9rem; border-left: 3px solid #269384; background: #f1f8f7;
+  font-size: .9rem; color: #21474b; border-radius: .2rem .55rem .55rem .2rem; }
+@media (max-width: 800px) {
+  [data-testid="stMainBlockContainer"] { padding: 2.5rem 1rem; }
+  .reading { padding: .8rem; min-height: auto; }
+}
