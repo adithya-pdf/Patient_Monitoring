@@ -24,7 +24,7 @@ from monitor import SHORT, episodes, score
 load_dotenv(Path(__file__).resolve().parent / ".env")
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 app.add_middleware(CORSMiddleware, allow_origins=[
-    "https://adithya-pdf.github.io", "http://localhost:8000"
+    "https://patient-monitoring-demo.pages.dev", "https://adithya-pdf.github.io", "http://localhost:8000"
 ], allow_methods=["GET", "POST"], allow_headers=["Content-Type"])
 frame = score(demo().readings)
 events = episodes(frame)
