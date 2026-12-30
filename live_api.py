@@ -10,18 +10,20 @@ from uuid import uuid4
 sys.path.insert(0, str(Path(__file__).resolve().parent / "src" / "patient_agent"))
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.types import Command
 from pydantic import BaseModel, Field
 
+from client_rate_limit import ClientRateLimiter, client_address
 from assistant_flow import build_graph
 from cases import demo
 from evidence import investigate, handoff_evidence
 from monitor import SHORT, episodes, score
 
 load_dotenv(Path(__file__).resolve().parent / ".env")
+client_limiter = ClientRateLimiter.from_environment()
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 app.add_middleware(CORSMiddleware, allow_origins=[
     "https://patient-monitoring-demo.pages.dev", "https://adithya-pdf.github.io", "http://localhost:8000"
@@ -33,6 +35,19 @@ lock = threading.Lock()
 slots = threading.BoundedSemaphore(1)
 requests = deque()
 reviews = {}
+
+
+def limit_client(request: Request):
+    try:
+        address = client_address(request.client.host if request.client else None,
+                                 request.headers.getlist("x-forwarded-for"),
+                                 client_limiter.trusted_proxies)
+    except ValueError:
+        raise HTTPException(400, "Invalid client address")
+    retry = client_limiter.check(address)
+    if retry is not None:
+        raise HTTPException(429, "Client rate limit reached. Try again later.",
+                            headers={"Retry-After": str(retry)})
 
 
 def acquire():
@@ -65,7 +80,7 @@ def health():
     return {"ok": True, "model_configured": bool(os.getenv("GEMINI_API_KEY"))}
 
 
-@app.post("/investigate")
+@app.post("/investigate", dependencies=[Depends(limit_client)])
 def investigate_alert(body: Investigation):
     if body.event >= len(events):
         raise HTTPException(404, "Unknown alert")
@@ -80,7 +95,7 @@ def investigate_alert(body: Investigation):
         slots.release()
 
 
-@app.post("/handoff")
+@app.post("/handoff", dependencies=[Depends(limit_client)])
 def draft_handoff(body: Handoff):
     acquire()
     try:
@@ -107,7 +122,7 @@ def draft_handoff(body: Handoff):
         slots.release()
 
 
-@app.post("/decision")
+@app.post("/decision", dependencies=[Depends(limit_client)])
 def decide(body: Decision):
     with lock:
         review = reviews.pop(body.thread, None)
@@ -116,4 +131,3 @@ def decide(body: Decision):
     _, graph, config = review
     result = graph.invoke(Command(resume={"status": body.status, "text": body.text}), config)
     return result["decision"]
-

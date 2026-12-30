@@ -1,5 +1,7 @@
 # Patient Monitoring
 
+**[Try it yourself!](https://patient-monitoring-demo.pages.dev/)** — Explore the live patient replay and AI-assisted alert investigations.
+
 > 🏆 **Recognized as one of the top 3 open-source RAG projects**  
 > 2025 LLM and RAG Hackathon · Tinkerers’ Lab, IIT Hyderabad × Pathway  
 > [View certificate — S Adithya Reddy](https://credsverse.com/credentials/509f491b-5f03-4656-8a02-f016fba39409?preview=1) · [Original team repository](https://github.com/IOutis/Patient_Monitoring)
