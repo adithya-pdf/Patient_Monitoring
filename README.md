@@ -2,6 +2,8 @@
 
 **Replay a recorded case, investigate an alert and review a shift handoff.**
 
+I’m [S Adithya Reddy](https://github.com/adithya-pdf), one of the original developers of Patient Monitoring. Our team built it at the LLM and RAG Hackathon at IIT Hyderabad, where it was recognized among the **top 3 open-source RAG projects**.
+
 At 08:10 in the demo, heart rate crosses the configured limit. By 10:00 it has returned to range. Select the alert to see what changed during the five minutes leading up to it, then open a citation to find the original sample on the chart.
 
 [Quick start](#quick-start) · [How it works](#how-it-works) · [Evaluation](#evaluation) · [Project history](#project-history)
@@ -93,6 +95,6 @@ These results cover the deterministic path. Add `--gemini` to run a separate eva
 
 ## Project history
 
-The [original team project](https://github.com/IOutis/Patient_Monitoring) was recognized among the **top three open-source RAG projects** at the 2025 LLM and RAG Hackathon organized by Tinkerers’ Lab, IIT Hyderabad, and Pathway. This fork adds the replay interface, time-bounded investigations, handoff reviews and evaluation after the hackathon.
+Our team built the [original live AI application](https://github.com/IOutis/Patient_Monitoring) at the 2025 hackathon organized by Tinkerers’ Lab, IIT Hyderabad, in collaboration with Pathway. After the event, I extended our work in this fork with an interactive replay, alert investigations limited to the readings available at the time, a handoff review workflow and an evaluation script.
 
 Recorded cases come from [VitalDB](https://vitaldb.net/dataset/) via its [open dataset API](https://vitaldb.net/dataset/?query=api). The example screens use synthetic data. The project is an educational simulation. Its thresholds and summaries are demonstration settings with no clinical validation.
