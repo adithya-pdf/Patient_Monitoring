@@ -1,12 +1,18 @@
 # Patient Monitoring
 
-**Replay a recorded case, investigate an alert and review a shift handoff.**
+## 🏆 Top 3 Open-Source RAG Projects · IIT Hyderabad × Pathway
 
-I’m [S Adithya Reddy](https://github.com/adithya-pdf), one of the original developers of Patient Monitoring. Our team built it at the LLM and RAG Hackathon at IIT Hyderabad, where it was recognized among the **top 3 open-source RAG projects**.
+**Our team earned a top-three spot at the 2025 LLM and RAG Hackathon** organized by Tinkerers’ Lab at IIT Hyderabad in collaboration with Pathway. I’m [S Adithya Reddy](https://github.com/adithya-pdf), one of the original developers. Together we built a live AI application that replayed recorded surgical cases and let users ask questions about patient readings as they arrived.
+
+**[View my hackathon certificate](https://credsverse.com/credentials/509f491b-5f03-4656-8a02-f016fba39409?preview=1)** · [Explore our original team project](https://github.com/IOutis/Patient_Monitoring)
+
+After the hackathon, I extended our work so reviewers can trace an alert back to the exact reading that triggered it, inspect the evidence behind a generated summary and approve an edited shift handoff. I also added a reproducible evaluation to check whether the assistant uses only information available when the alert fired.
+
+## Investigate an alert
 
 At 08:10 in the demo, heart rate crosses the configured limit. By 10:00 it has returned to range. Select the alert to see what changed during the five minutes leading up to it, then open a citation to find the original sample on the chart.
 
-[Quick start](#quick-start) · [How it works](#how-it-works) · [Evaluation](#evaluation) · [Project history](#project-history)
+[Quick start](#quick-start) · [How it works](#how-it-works) · [Evaluation](#evaluation)
 
 ![Patient replay with four signal cards and a heart rate episode highlighted on the chart](docs/overview.png)
 
@@ -93,8 +99,6 @@ uv run python src/patient_agent/evaluate.py --case 1 --count 20
 
 These results cover the deterministic path. Add `--gemini` to run a separate evaluation with a configured API key. The script reports the actual mode per episode and exits with a failure if any model request falls back to local rules.
 
-## Project history
-
-Our team built the [original live AI application](https://github.com/IOutis/Patient_Monitoring) at the 2025 hackathon organized by Tinkerers’ Lab, IIT Hyderabad, in collaboration with Pathway. After the event, I extended our work in this fork with an interactive replay, alert investigations limited to the readings available at the time, a handoff review workflow and an evaluation script.
+## Data sources
 
 Recorded cases come from [VitalDB](https://vitaldb.net/dataset/) via its [open dataset API](https://vitaldb.net/dataset/?query=api). The example screens use synthetic data. The project is an educational simulation. Its thresholds and summaries are demonstration settings with no clinical validation.
