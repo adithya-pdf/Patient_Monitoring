@@ -1,16 +1,18 @@
 # Patient Monitoring
 
-## 🏆 Top 3 Open-Source RAG Projects · IIT Hyderabad × Pathway
+> 🏆 **Recognized as one of the cohort’s top 3 open-source RAG projects**  
+> 2025 LLM and RAG Hackathon · Tinkerers’ Lab, IIT Hyderabad × Pathway  
+> [View certificate — S Adithya Reddy](https://credsverse.com/credentials/509f491b-5f03-4656-8a02-f016fba39409?preview=1) · [Original team repository](https://github.com/IOutis/Patient_Monitoring)
 
-**Our team earned a top-three spot at the 2025 LLM and RAG Hackathon** organized by Tinkerers’ Lab at IIT Hyderabad in collaboration with Pathway. I’m [S Adithya Reddy](https://github.com/adithya-pdf), one of the original developers. Together we built a live AI application that replayed recorded surgical cases and let users ask questions about patient readings as they arrived.
+I co-developed Patient Monitoring with my team at IIT Hyderabad’s LLM and RAG Hackathon. We built a live AI application that replays vital signs from recorded surgeries and answers questions about the readings as they arrive.
 
-**[View my hackathon certificate](https://credsverse.com/credentials/509f491b-5f03-4656-8a02-f016fba39409?preview=1)** · [Explore our original team project](https://github.com/IOutis/Patient_Monitoring)
+After the hackathon, I added a way to trace each alert to the reading that triggered it, check the AI’s summary against the chart, and review a shift handoff before approving it.
 
-After the hackathon, I extended our work so reviewers can trace an alert back to the exact reading that triggered it, inspect the evidence behind a generated summary and approve an edited shift handoff. I also added a reproducible evaluation to check whether the assistant uses only information available when the alert fired.
+## What changed before the alert?
 
-## Investigate an alert
+Eight minutes into the demo, the heart rate rises above 100 bpm. It peaks at **113.4 bpm**. By the time you open the dashboard at 10:00, it’s back down to **83.4 bpm**.
 
-At 08:10 in the demo, heart rate crosses the configured limit. By 10:00 it has returned to range. Select the alert to see what changed during the five minutes leading up to it, then open a citation to find the original sample on the chart.
+Select **Investigate alert** to see what the assistant knew at 08:10, when the heart rate first crossed the limit. The chart shows the later peak, but the assistant’s evidence stops at the first crossing. Open any cited reading to find it on the chart.
 
 [Quick start](#quick-start) · [How it works](#how-it-works) · [Evaluation](#evaluation)
 
